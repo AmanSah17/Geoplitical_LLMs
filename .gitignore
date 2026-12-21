@@ -16,6 +16,9 @@ data/parquet/
 data/exports/
 *.parquet
 *.jsonl
+*.db
+*.db-wal
+*.db-shm
 
 # OS / IDE
 .DS_Store

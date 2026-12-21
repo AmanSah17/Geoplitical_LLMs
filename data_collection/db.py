@@ -24,6 +24,7 @@ from data_collection.config import (
 )
 from data_collection.parquet_store import upsert_master_parquet, write_parquet_records
 from data_collection.scrapers.base import extract_domain, normalize_content_hash, sha256_text
+from data_collection.sqlite_store import SQLiteProvenanceDB
 
 logger = logging.getLogger(__name__)
 
@@ -375,8 +376,12 @@ class CorpusStore:
         run_path = PARQUET_DIR / "runs" / f"corpus_{run_id}.parquet"
         written = write_parquet_records(articles, run_path, run_id=run_id)
         master_info = upsert_master_parquet(articles, run_id=run_id)
+        sqlite_info = SQLiteProvenanceDB().upsert_articles(
+            articles, run_id=run_id, parquet_file=str(run_path)
+        )
         return {
             "run_path": run_path,
             "run_count": written,
+            "sqlite": sqlite_info,
             **master_info,
         }

@@ -1,4 +1,5 @@
 
+
 """
 Main multi-threaded collector orchestrator with tqdm progress bars.
 
@@ -42,6 +43,7 @@ from data_collection.db import CorpusStore
 from data_collection.parquet_store import load_existing_hashes
 from data_collection.provenance_extractor import crawl_and_extract
 from data_collection.scrapers.base import HostRateLimiter, normalize_content_hash, normalize_url, sha256_text
+from data_collection.sqlite_store import SQLiteProvenanceDB
 from data_collection.scrapers.gdelt_scraper import get_gdelt_tasks
 from data_collection.scrapers.google_news_rss import get_google_news_tasks
 from data_collection.scrapers.guardian_api import get_guardian_tasks
@@ -142,7 +144,13 @@ def main() -> None:
     # ── Phase 1: Concurrent Discovery ─────────────────────────────────────────
     discovered: List[Dict] = []
     seen_hashes: set = set()
-    existing_url_hashes, existing_content_hashes = (set(), set()) if args.recrawl else load_existing_hashes()
+    if args.recrawl:
+        existing_url_hashes, existing_content_hashes = set(), set()
+    else:
+        pq_u, pq_c = load_existing_hashes()
+        sq_u, sq_c = SQLiteProvenanceDB().get_seen_hashes()
+        existing_url_hashes = pq_u | sq_u
+        existing_content_hashes = pq_c | sq_c
     seen_hashes.update(existing_url_hashes)
     skipped_existing = 0
 

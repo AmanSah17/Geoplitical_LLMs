@@ -18,6 +18,7 @@ DATA_DIR = PROJECT_ROOT / "data"
 STAGING_DIR = DATA_DIR / "staged"
 PARQUET_DIR = DATA_DIR / "parquet"
 EXPORTS_DIR = DATA_DIR / "exports"
+SQLITE_DB_PATH = DATA_DIR / "corpus_provenance.db"
 
 for _d in (DATA_DIR, STAGING_DIR, PARQUET_DIR, PARQUET_DIR / "runs", EXPORTS_DIR):
     _d.mkdir(parents=True, exist_ok=True)
