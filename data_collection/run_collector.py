@@ -39,8 +39,9 @@ from data_collection.config import (
     REQUEST_TIMEOUT,
 )
 from data_collection.db import CorpusStore
+from data_collection.parquet_store import load_existing_hashes
 from data_collection.provenance_extractor import crawl_and_extract
-from data_collection.scrapers.base import HostRateLimiter, sha256_text
+from data_collection.scrapers.base import HostRateLimiter, normalize_content_hash, normalize_url, sha256_text
 from data_collection.scrapers.gdelt_scraper import get_gdelt_tasks
 from data_collection.scrapers.google_news_rss import get_google_news_tasks
 from data_collection.scrapers.guardian_api import get_guardian_tasks
@@ -111,6 +112,7 @@ def main() -> None:
         default="auto",
         help="Storage backend: auto (PG if online else Parquet), parquet, jsonl, both, postgres",
     )
+    parser.add_argument("--recrawl", action="store_true", help="Re-crawl URLs already present in corpus_all.parquet")
     args = parser.parse_args()
 
     sources = [s.strip().lower() for s in args.sources.split(",") if s.strip()]
@@ -139,7 +141,10 @@ def main() -> None:
 
     # ── Phase 1: Concurrent Discovery ─────────────────────────────────────────
     discovered: List[Dict] = []
-    seen_hashes = set()
+    seen_hashes: set = set()
+    existing_url_hashes, existing_content_hashes = (set(), set()) if args.recrawl else load_existing_hashes()
+    seen_hashes.update(existing_url_hashes)
+    skipped_existing = 0
 
     with ThreadPoolExecutor(max_workers=args.discovery_workers) as pool:
         future_map = {}
@@ -162,9 +167,13 @@ def main() -> None:
                     batch = fut.result() or []
                     added = 0
                     for art in batch:
-                        url = art.get("resolved_url") or art.get("original_url") or ""
+                        url = normalize_url(art.get("resolved_url") or art.get("original_url") or "")
                         h = sha256_text(url)
-                        if not url or not art.get("title") or h in seen_hashes:
+                        if not url or not art.get("title"):
+                            continue
+                        if h in seen_hashes:
+                            if h in existing_url_hashes:
+                                skipped_existing += 1
                             continue
                         seen_hashes.add(h)
                         discovered.append(art)
@@ -180,7 +189,7 @@ def main() -> None:
     if args.max_articles and len(discovered) > args.max_articles:
         discovered = discovered[: args.max_articles]
 
-    print(f"\n[*] Discovered {len(discovered)} unique candidate articles.")
+    print(f"\n[*] Discovered {len(discovered)} new candidate articles (skipped {skipped_existing} already in corpus).")
     if not discovered:
         store.finish_run(run_id, {"found": 0, "new": 0, "updated": 0, "skipped": 0})
         store.close()
@@ -242,6 +251,33 @@ def main() -> None:
                 f.cancel()
             pool.shutdown(wait=False, cancel_futures=True)
 
+    # ── Phase 2.5: Post-crawl URL & Content Deduplication ─────────────────────
+    deduped: List[Dict] = []
+    post_url_hashes = set(existing_url_hashes)
+    post_content_hashes = set(existing_content_hashes)
+    dup_post_url = 0
+    dup_post_content = 0
+    for art in enriched:
+        canon_url = normalize_url(art.get("canonical_url") or art.get("resolved_url") or art.get("original_url") or "")
+        uh = sha256_text(canon_url)
+        if uh in post_url_hashes:
+            dup_post_url += 1
+            continue
+        ch = normalize_content_hash(art.get("full_text") or "")
+        if ch and ch in post_content_hashes:
+            dup_post_content += 1
+            continue
+        post_url_hashes.add(uh)
+        if ch:
+            post_content_hashes.add(ch)
+        deduped.append(art)
+    if dup_post_url or dup_post_content:
+        print(
+            f"[*] Post-crawl dedup removed {dup_post_url} canonical-URL duplicates "
+            f"and {dup_post_content} syndicated/content duplicates."
+        )
+    enriched = deduped
+
     # ── Phase 3: Store in PostgreSQL / Parquet / JSONL ────────────────────────
     stats = {"found": len(enriched), "new": 0, "updated": 0, "skipped": 0}
     if store.use_postgres and args.storage in ("auto", "postgres"):
@@ -258,7 +294,8 @@ def main() -> None:
             print(f"\n[PARQUET] Saved {pq_info['run_count']} articles to: {pq_info['run_path']}")
             print(
                 f"[PARQUET] Updated master corpus ({pq_info['total']} total unique, "
-                f"+{pq_info['new']} new, ~{pq_info['updated']} updated): {pq_info['master_path']}"
+                f"+{pq_info['new']} new, ~{pq_info['updated']} updated, "
+                f"-{pq_info.get('dedup_content_skipped', 0)} content-dups): {pq_info['master_path']}"
             )
         if args.storage in ("jsonl", "both"):
             staged_path = store.write_staged_jsonl(enriched, run_id)

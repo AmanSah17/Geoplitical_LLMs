@@ -13,7 +13,12 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from data_collection.config import PARQUET_DIR, STAGING_DIR
-from data_collection.scrapers.base import extract_domain, normalize_content_hash, sha256_text
+from data_collection.scrapers.base import (
+    extract_domain,
+    normalize_content_hash,
+    normalize_url,
+    sha256_text,
+)
 
 ARTICLE_ARROW_SCHEMA = pa.schema([
     pa.field("url_hash", pa.string()),
@@ -87,7 +92,8 @@ def _json_str(val: Any) -> str:
 
 def normalize_article_record(art: Dict[str, Any], run_id: Optional[str] = None) -> Dict[str, Any]:
     """Normalize an enriched article dict to match ARTICLE_ARROW_SCHEMA."""
-    canonical_key = art.get("canonical_url") or art.get("resolved_url") or art.get("original_url") or ""
+    raw_key = art.get("canonical_url") or art.get("resolved_url") or art.get("original_url") or ""
+    canonical_key = normalize_url(raw_key)
     url_hash = art.get("url_hash") or sha256_text(canonical_key)
     full_text = _str_or_none(art.get("full_text")) or ""
     content_hash = art.get("content_hash") or normalize_content_hash(full_text)
@@ -158,42 +164,73 @@ def write_parquet_records(
     return len(rows)
 
 
+def load_existing_hashes(master_path: Optional[Path] = None) -> tuple[set[str], set[str]]:
+    """Load already-collected url_hash and content_hash sets from corpus_all.parquet."""
+    target = master_path or (PARQUET_DIR / "corpus_all.parquet")
+    if not target.exists():
+        return set(), set()
+    table = pq.read_table(target, columns=["url_hash", "content_hash"])
+    url_hashes = {h for h in table.column("url_hash").to_pylist() if h}
+    content_hashes = {h for h in table.column("content_hash").to_pylist() if h}
+    return url_hashes, content_hashes
+
+
 def upsert_master_parquet(
     new_records: Iterable[Dict[str, Any]],
     run_id: Optional[str] = None,
     master_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Merge new_records into data/parquet/corpus_all.parquet, deduplicating by url_hash.
+    Merge new_records into data/parquet/corpus_all.parquet, deduplicating by:
+      1. url_hash (normalized canonical/resolved/original URL)
+      2. content_hash (normalized full_text SHA-256, catching syndicated copies across sites)
     Keeps the version with higher text_word_count (or newer staged_at on ties).
     """
     target = master_path or (PARQUET_DIR / "corpus_all.parquet")
     merged: Dict[str, Dict[str, Any]] = {}
+    content_to_url: Dict[str, str] = {}
 
     if target.exists():
         existing_table = pq.read_table(target)
         for row in existing_table.to_pylist():
             uh = row.get("url_hash")
+            ch = row.get("content_hash")
             if uh:
                 merged[uh] = row
+                if ch:
+                    content_to_url.setdefault(ch, uh)
 
     before_count = len(merged)
     new_count = 0
     updated_count = 0
+    dedup_content_skipped = 0
 
     for art in new_records:
         rec = normalize_article_record(art, run_id=run_id)
         uh = rec["url_hash"]
+        ch = rec.get("content_hash")
+
+        # 1. Exact URL match
         prev = merged.get(uh)
-        if prev is None:
-            merged[uh] = rec
-            new_count += 1
-        else:
+        if prev is not None:
             prev_wc = int(prev.get("text_word_count") or 0)
             curr_wc = int(rec.get("text_word_count") or 0)
             if curr_wc > prev_wc or (curr_wc == prev_wc and (rec.get("staged_at") or "") > (prev.get("staged_at") or "")):
                 merged[uh] = rec
+                if ch:
+                    content_to_url[ch] = uh
                 updated_count += 1
+            continue
+
+        # 2. Same article body syndicated/republished on a different URL/site
+        if ch and ch in content_to_url:
+            dedup_content_skipped += 1
+            continue
+
+        merged[uh] = rec
+        if ch:
+            content_to_url[ch] = uh
+        new_count += 1
 
     all_rows = sorted(
         merged.values(),
@@ -206,6 +243,7 @@ def upsert_master_parquet(
         "before": before_count,
         "new": new_count,
         "updated": updated_count,
+        "dedup_content_skipped": dedup_content_skipped,
         "total": len(all_rows),
     }
 

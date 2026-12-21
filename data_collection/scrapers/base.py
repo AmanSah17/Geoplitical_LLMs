@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import dateparser
 import requests
@@ -68,6 +68,35 @@ class HostRateLimiter:
                 sleep_for = 0.0
         if sleep_for > 0:
             time.sleep(sleep_for)
+
+
+_TRACKING_PARAMS = {
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+    "utm_id", "fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src",
+}
+
+
+def normalize_url(url: str) -> str:
+    """Strip tracking query params, fragments, and normalize scheme/host for dedup."""
+    if not url:
+        return ""
+    try:
+        p = urlparse(url.strip())
+        query_pairs = [
+            (k, v) for k, v in parse_qsl(p.query, keep_blank_values=False)
+            if k.lower() not in _TRACKING_PARAMS and not k.lower().startswith("utm_")
+        ]
+        clean_path = p.path.rstrip("/") or "/"
+        return urlunparse((
+            p.scheme.lower(),
+            p.netloc.lower(),
+            clean_path,
+            "",
+            urlencode(query_pairs, doseq=True),
+            "",
+        ))
+    except Exception:
+        return url.strip()
 
 
 def sha256_text(value: str) -> str:
