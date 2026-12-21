@@ -39,6 +39,9 @@ PG_DB = os.getenv("POSTGRES_DB", "geopol_llm_corpus")
 # ── Optional API Keys (free tiers; collectors gracefully skip if missing) ─────
 THE_GUARDIAN_API = os.getenv("THE_GUARDIAN_API", "").strip().strip('"').strip("'")
 NEWS_DATA_API = os.getenv("NEWS_DATA_API", "").strip().strip('"').strip("'")
+HF_TOKEN = os.getenv("HF_TOKEN", "").strip().strip('"').strip("'")
+if HF_TOKEN:
+    os.environ["HF_TOKEN"] = HF_TOKEN
 
 # ── Concurrency & HTTP Settings ───────────────────────────────────────────────
 DISCOVERY_WORKERS = int(os.getenv("DISCOVERY_WORKERS", "8"))
