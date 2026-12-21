@@ -44,12 +44,14 @@ from data_collection.parquet_store import load_existing_hashes
 from data_collection.provenance_extractor import crawl_and_extract
 from data_collection.scrapers.base import HostRateLimiter, normalize_content_hash, normalize_url, sha256_text
 from data_collection.sqlite_store import SQLiteProvenanceDB
+from data_collection.scrapers.exa_scraper import get_exa_tasks
 from data_collection.scrapers.gdelt_scraper import get_gdelt_tasks
 from data_collection.scrapers.google_news_rss import get_google_news_tasks
 from data_collection.scrapers.guardian_api import get_guardian_tasks
 from data_collection.scrapers.maritime_exec import get_maritime_tasks
 from data_collection.scrapers.newsdata_api import get_newsdata_tasks
 from data_collection.scrapers.rss_feeds_scraper import get_rss_feed_tasks
+from data_collection.scrapers.tavily_scraper import get_tavily_tasks
 
 class _TqdmLoggingHandler(logging.Handler):
     def emit(self, record: logging.LogRecord) -> None:
@@ -90,6 +92,16 @@ def build_tasks(sources: List[str], days_back: int, max_per_pack: int):
         if not n_tasks:
             logger.info("Skipping NewsData.io API (NEWS_DATA_API not set in .env).")
         tasks.extend(n_tasks)
+    if "tavily" in sources:
+        t_tasks = get_tavily_tasks(max_results=min(max_per_pack, 20))
+        if not t_tasks:
+            logger.info("Skipping Tavily API (TAVILY_API_KEY not set in .env).")
+        tasks.extend(t_tasks)
+    if "exa" in sources:
+        e_tasks = get_exa_tasks(num_results=min(max_per_pack, 25))
+        if not e_tasks:
+            logger.info("Skipping Exa API (EXA_API_KEY not set in .env).")
+        tasks.extend(e_tasks)
     return tasks
 
 
@@ -98,8 +110,8 @@ def main() -> None:
     parser.add_argument(
         "--sources",
         type=str,
-        default="rss,gnews,gdelt,maritime,guardian,newsdata",
-        help="Comma-separated sources: rss,gnews,gdelt,maritime,guardian,newsdata",
+        default="rss,gnews,gdelt,maritime,guardian,newsdata,tavily,exa",
+        help="Comma-separated sources: rss,gnews,gdelt,maritime,guardian,newsdata,tavily,exa",
     )
     parser.add_argument("--days", type=int, default=14, help="Days lookback for GDELT/Guardian (default: 14)")
     parser.add_argument("--max-per-pack", type=int, default=35, help="Max articles per query/feed (default: 35)")

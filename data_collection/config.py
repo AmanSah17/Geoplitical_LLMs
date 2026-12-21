@@ -39,6 +39,8 @@ PG_DB = os.getenv("POSTGRES_DB", "geopol_llm_corpus")
 # ── Optional API Keys (free tiers; collectors gracefully skip if missing) ─────
 THE_GUARDIAN_API = os.getenv("THE_GUARDIAN_API", "").strip().strip('"').strip("'")
 NEWS_DATA_API = os.getenv("NEWS_DATA_API", "").strip().strip('"').strip("'")
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip().strip('"').strip("'")
+EXA_API_KEY = os.getenv("EXA_API_KEY", "").strip().strip('"').strip("'")
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip().strip('"').strip("'")
 if HF_TOKEN:
     os.environ["HF_TOKEN"] = HF_TOKEN
@@ -299,6 +301,55 @@ RSS_FEEDS = [
         "source_type": "blogpost",
         "country": "India",
         "perspective_note": "Independent Indian military, aerospace, UAV, and DRDO specialist blog",
+    },
+    # International Geopolitics & Broadcasters
+    {
+        "name": "France 24 (English)",
+        "url": "https://www.france24.com/en/rss",
+        "domain": "france24.com",
+        "source_type": "mainstream_news",
+        "country": "France",
+        "perspective_note": "French & European international news and geopolitics",
+    },
+    {
+        "name": "Deutsche Welle (DW)",
+        "url": "https://rss.dw.com/rdf/rss-en-all",
+        "domain": "dw.com",
+        "source_type": "mainstream_news",
+        "country": "Germany",
+        "perspective_note": "German & European international news and foreign policy",
+    },
+    {
+        "name": "Al Jazeera English",
+        "url": "https://www.aljazeera.com/xml/rss/all.xml",
+        "domain": "aljazeera.com",
+        "source_type": "mainstream_news",
+        "country": "Middle East/Qatar",
+        "perspective_note": "Middle East and Global South geopolitical reporting",
+    },
+    {
+        "name": "Euronews",
+        "url": "https://www.euronews.com/rss",
+        "domain": "euronews.com",
+        "source_type": "mainstream_news",
+        "country": "EU",
+        "perspective_note": "Pan-European news, EU policy, and international affairs",
+    },
+    {
+        "name": "BBC World News",
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "domain": "bbc.com",
+        "source_type": "mainstream_news",
+        "country": "UK",
+        "perspective_note": "UK international news and geopolitical reporting",
+    },
+    {
+        "name": "Council on Foreign Relations (CFR)",
+        "url": "https://www.cfr.org/feed",
+        "domain": "cfr.org",
+        "source_type": "think_tank",
+        "country": "USA",
+        "perspective_note": "US foreign policy think tank analysis and briefs",
     },
 ]
 

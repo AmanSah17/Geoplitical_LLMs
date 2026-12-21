@@ -35,6 +35,20 @@ DEFENCE_MINISTRIES_FILTER = (
     "COMMERCE", "ELECTRONICS", "CIVIL AVIATION", "SHIPPING", "PORTS",
 )
 
+GEOPOL_KEYWORDS = (
+    "military", "defence", "defense", "missile", "nato", "pentagon", "bilateral",
+    "sanctions", "geopolitics", "diplomacy", "foreign policy", "maritime", "naval",
+    "air force", "drone", "uav", "treaty", "border", "indo-pacific", "sovereignty",
+    "security council", "ceasefire", "nuclear", "aerospace", "summit",
+)
+
+
+
+
+
+
+
+
 
 def _list_hf_parquet_files(repo_id: str) -> List[str]:
     api = HfApi()
@@ -200,9 +214,88 @@ def ingest_bharat_gov(
     return records
 
 
+def ingest_cc_news(
+    max_rows: int,
+    seen_u: set[str],
+    seen_c: set[str],
+    max_shards: int = 2,
+) -> List[Dict[str, Any]]:
+    """Pull global geopolitical/defence news from Common Crawl News (lucadiliello/cc_news)."""
+    pq_files = _list_hf_parquet_files("lucadiliello/cc_news")[:max_shards]
+    if not pq_files:
+        return []
+
+    records: List[Dict[str, Any]] = []
+    for idx, fname in enumerate(pq_files, 1):
+        if len(records) >= max_rows:
+            break
+        tqdm.write(f"[HF] Downloading/reading lucadiliello/cc_news shard {idx}/{len(pq_files)}: {fname}")
+        local_path = hf_hub_download(repo_id="lucadiliello/cc_news", filename=fname, repo_type="dataset")
+        table = pq.read_table(local_path)
+
+        with tqdm(
+            total=table.num_rows,
+            desc=f"cc_news shard {idx}/{len(pq_files)}",
+            unit="row",
+            colour="yellow",
+            dynamic_ncols=True,
+            mininterval=0.25,
+        ) as pbar:
+            for batch in table.to_batches(max_chunksize=1000):
+                for row in batch.to_pylist():
+                    pbar.update(1)
+                    full_text = str(row.get("maintext") or row.get("text") or "").strip()
+                    if len(full_text.split()) < 100:
+                        continue
+                    title = str(row.get("title") or "").strip()
+                    hay = (title + " " + full_text[:1200]).lower()
+                    if not any(kw in hay for kw in GEOPOL_KEYWORDS):
+                        continue
+                    orig_url = str(row.get("url") or f"https://ccnews.local/{sha256_text(full_text)[:16]}")
+                    uh = sha256_text(orig_url)
+                    ch = normalize_content_hash(full_text)
+                    if uh in seen_u or (ch and ch in seen_c):
+                        continue
+                    seen_u.add(uh)
+                    if ch:
+                        seen_c.add(ch)
+
+                    domain = str(row.get("source_domain") or "").strip() or "ccnews.org"
+                    art: Dict[str, Any] = {
+                        "collector_name": "hf_cc_news",
+                        "original_url": orig_url,
+                        "resolved_url": orig_url,
+                        "canonical_url": orig_url,
+                        "title": title[:500] or full_text[:120],
+                        "description": str(row.get("description") or full_text[:400]),
+                        "full_text": full_text,
+                        "text_word_count": len(full_text.split()),
+                        "source_name": domain,
+                        "source_domain": domain,
+                        "source_home_url": f"https://{domain}",
+                        "source_type": "mainstream_news",
+                        "source_country": None,
+                        "perspective_note": "Common Crawl News global reporting",
+                        "published_at": str(row.get("date_publish") or "") or None,
+                        "authors": [],
+                        "editors": [],
+                        "scrape_status": "success",
+                        "matched_query": "hf:lucadiliello/cc_news",
+                        "raw_payload_json": {"shard": fname},
+                    }
+                    art.update(classify_article(art["title"], art["description"], full_text))
+                    records.append(art)
+                    pbar.set_postfix(kept=len(records))
+                    if len(records) >= max_rows:
+                        break
+                if len(records) >= max_rows:
+                    break
+    return records
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest open-source HuggingFace Parquet datasets")
-    parser.add_argument("--datasets", type=str, default="lok_sabha", help="Comma-separated: lok_sabha,bharat_gov")
+    parser.add_argument("--datasets", type=str, default="lok_sabha", help="Comma-separated: lok_sabha,bharat_gov,cc_news")
     parser.add_argument("--max-per-dataset", type=int, default=1500, help="Max records per dataset (default: 1500)")
     parser.add_argument("--max-shards", type=int, default=5, help="Max Parquet shards per dataset (default: 5)")
     args = parser.parse_args()
@@ -222,6 +315,8 @@ def main() -> None:
         all_records.extend(ingest_lok_sabha_qa(args.max_per_dataset, seen_u, seen_c, max_shards=args.max_shards))
     if "bharat_gov" in selected:
         all_records.extend(ingest_bharat_gov(args.max_per_dataset, seen_u, seen_c, max_shards=args.max_shards))
+    if "cc_news" in selected:
+        all_records.extend(ingest_cc_news(args.max_per_dataset, seen_u, seen_c, max_shards=args.max_shards))
 
     if not all_records:
         print("[*] No new records ingested from Hugging Face datasets.")

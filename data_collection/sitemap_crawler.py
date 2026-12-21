@@ -61,6 +61,12 @@ SITEMAP_SOURCES: List[Dict[str, str]] = [
     # Specialist Blogposts
     {"name": "Livefist Defence", "domain": "livefistdefence.com", "home": "https://www.livefistdefence.com", "sitemap": "https://www.livefistdefence.com/sitemap_index.xml", "source_type": "blogpost", "country": "India", "note": "Indian military & DRDO specialist blog"},
     {"name": "The Aviationist", "domain": "theaviationist.com", "home": "https://theaviationist.com", "sitemap": "https://theaviationist.com/sitemap_index.xml", "source_type": "blogpost", "country": "EU/Italy", "note": "Military aviation specialist blog"},
+    # International Broadcasters & Global Think Tanks
+    {"name": "France 24", "domain": "france24.com", "home": "https://www.france24.com", "sitemap": "https://www.france24.com/en/sitemap.xml", "source_type": "mainstream_news", "country": "France", "note": "French & European international news"},
+    {"name": "Al Jazeera English", "domain": "aljazeera.com", "home": "https://www.aljazeera.com", "sitemap": "https://www.aljazeera.com/sitemap.xml", "source_type": "mainstream_news", "country": "Middle East/Qatar", "note": "Middle East & Global South geopolitics"},
+    {"name": "Euronews", "domain": "euronews.com", "home": "https://www.euronews.com", "sitemap": "https://www.euronews.com/sitemap.xml", "source_type": "mainstream_news", "country": "EU", "note": "Pan-European news and foreign policy"},
+    {"name": "Council on Foreign Relations", "domain": "cfr.org", "home": "https://www.cfr.org", "sitemap": "https://www.cfr.org/sitemap.xml", "source_type": "think_tank", "country": "USA", "note": "US foreign policy think tank"},
+    {"name": "RAND Corporation", "domain": "rand.org", "home": "https://www.rand.org", "sitemap": "https://www.rand.org/sitemap.xml", "source_type": "think_tank", "country": "USA", "note": "US defence & strategic research"},
 ]
 
 
