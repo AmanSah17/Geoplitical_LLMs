@@ -14,6 +14,7 @@ venv/
 data/staged/
 data/parquet/
 data/exports/
+Chapter_2/geopol_corpus*.txt
 *.parquet
 *.jsonl
 *.db
