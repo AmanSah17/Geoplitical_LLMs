@@ -20,6 +20,13 @@ Chapter_2/geopol_corpus*.txt
 *.db
 *.db-wal
 *.db-shm
+*.duckdb
+*.duckdb.wal
+*.bin
+data/training/parquet/
+data/training/tokens_unigram_bf/
+mlruns/
+mlflow.db
 
 # OS / IDE
 .DS_Store

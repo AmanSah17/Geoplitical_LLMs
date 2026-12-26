@@ -1,0 +1,139 @@
+{
+  "generated_at": "2026-12-26T08:44:54.580051+00:00",
+  "elapsed_seconds": 391.4,
+  "tokenizer": "tiktoken:gpt2",
+  "runs_merge_check": {
+    "run_files": 11,
+    "raw_run_rows": 79081,
+    "unique_run_url_hashes": 79036,
+    "master_url_hashes": 79042,
+    "missing_from_master": 0,
+    "extra_in_master": 6
+  },
+  "before": {
+    "total_rows": 79042,
+    "non_empty_rows": 78390,
+    "words": 78119817,
+    "chars": 502981486,
+    "tokens_gpt2": 176898972
+  },
+  "drops": {
+    "cc_news_off_topic": 15861,
+    "bharat_gov_off_topic": 9561,
+    "too_short_lt_80w": 1266,
+    "tabular_or_digit_dump": 913,
+    "failed_or_empty": 652,
+    "too_long_gt_15k_w": 525,
+    "bharat_gov_portal_junk": 386,
+    "template_js_junk": 170,
+    "duplicate_clean_body": 6
+  },
+  "after": {
+    "english_total": {
+      "docs": 47984,
+      "words": 39732998,
+      "chars": 247634586,
+      "tokens_gpt2": 61287315,
+      "avg_tokens": 1277.2
+    },
+    "tier1_gold": {
+      "docs": 36173,
+      "words": 28006891,
+      "chars": 170161096,
+      "tokens_gpt2": 41768874,
+      "avg_tokens": 1154.7
+    },
+    "tier2_silver": {
+      "docs": 11811,
+      "words": 11726107,
+      "chars": 77473490,
+      "tokens_gpt2": 19518441,
+      "avg_tokens": 1652.6
+    },
+    "train": {
+      "docs": 45619,
+      "words": 37813179,
+      "chars": 235647941,
+      "tokens_gpt2": 58300932,
+      "avg_tokens": 1278.0
+    },
+    "val": {
+      "docs": 2365,
+      "words": 1919819,
+      "chars": 11986645,
+      "tokens_gpt2": 2986383,
+      "avg_tokens": 1262.7
+    },
+    "non_english_archived": {
+      "docs": 1718,
+      "words": 1670745,
+      "chars": 10385948,
+      "tokens_gpt2": 5917361,
+      "avg_tokens": 3444.3
+    },
+    "non_english_by_script": {
+      "hi": 1578,
+      "indic": 71,
+      "cyrillic": 21,
+      "cjk": 20,
+      "kn": 15,
+      "other": 8,
+      "arabic": 5
+    },
+    "by_collector_english": {
+      "hf_opensansad": {
+        "docs": 24596,
+        "words": 16431415,
+        "tokens_gpt2": 25971870
+      },
+      "hf_bharat_gov": {
+        "docs": 7852,
+        "words": 9781734,
+        "tokens_gpt2": 16884359
+      },
+      "sitemap": {
+        "docs": 11198,
+        "words": 11161020,
+        "tokens_gpt2": 15175103
+      },
+      "hf_cc_news": {
+        "docs": 3959,
+        "words": 1944373,
+        "tokens_gpt2": 2634082
+      },
+      "rss_feed": {
+        "docs": 166,
+        "words": 194573,
+        "tokens_gpt2": 269988
+      },
+      "gdelt": {
+        "docs": 67,
+        "words": 58653,
+        "tokens_gpt2": 134831
+      },
+      "guardian_api": {
+        "docs": 31,
+        "words": 94075,
+        "tokens_gpt2": 124229
+      },
+      "google_news_rss": {
+        "docs": 106,
+        "words": 60902,
+        "tokens_gpt2": 84206
+      },
+      "newsdata_api": {
+        "docs": 9,
+        "words": 6253,
+        "tokens_gpt2": 8647
+      }
+    }
+  },
+  "outputs": {
+    "duckdb": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\training_corpus.duckdb",
+    "tier1_gold_parquet": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\parquet\\tier1_gold.parquet",
+    "tier2_silver_parquet": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\parquet\\tier2_silver.parquet",
+    "train_parquet": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\parquet\\train.parquet",
+    "val_parquet": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\parquet\\val.parquet",
+    "non_english_parquet": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\parquet\\non_english.parquet"
+  }
+}

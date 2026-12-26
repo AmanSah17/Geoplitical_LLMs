@@ -1,0 +1,91 @@
+{
+  "elapsed_seconds": 28.9,
+  "mode": "hf_unigram_byte_fallback_true",
+  "tokenizer_path": "D:\\CUDA_ENV\\LLMs_from_scratch\\data\\training\\tokenizers\\geopol_multiling_unigram_bf_32k.json",
+  "special_tokens": [
+    "<unk>",
+    "<|endoftext|>",
+    "<|pad|>",
+    "<|system|>",
+    "<|user|>",
+    "<|assistant|>",
+    "<|en|>",
+    "<|hi|>"
+  ],
+  "metrics": {
+    "vocab_size": 32768,
+    "unk_id": 0,
+    "languages": {
+      "en_gold": {
+        "docs": 200,
+        "words": 101681,
+        "tokens": 134385,
+        "fertility": 1.322,
+        "bytes_per_token": 4.927,
+        "strr": 0.7893,
+        "renyi_eff_2_5": 0.45,
+        "unk_tokens": 0,
+        "unk_rate": 0.0,
+        "parity_vs_en": 1.0
+      },
+      "hi_devanagari": {
+        "docs": 200,
+        "words": 81337,
+        "tokens": 98830,
+        "fertility": 1.215,
+        "bytes_per_token": 5.662,
+        "strr": 0.8224,
+        "renyi_eff_2_5": 0.4467,
+        "unk_tokens": 0,
+        "unk_rate": 0.0,
+        "parity_vs_en": 0.919
+      },
+      "other_indic": {
+        "docs": 60,
+        "words": 26819,
+        "tokens": 53585,
+        "fertility": 1.998,
+        "bytes_per_token": 5.666,
+        "strr": 0.4883,
+        "renyi_eff_2_5": 0.45,
+        "unk_tokens": 0,
+        "unk_rate": 0.0,
+        "parity_vs_en": 1.511
+      }
+    }
+  },
+  "roundtrip_probes": [
+    {
+      "probe": "english",
+      "input": "<|en|> India and the European Union signed a defence technology sharing pact.",
+      "num_tokens": 13,
+      "unk_count": 0,
+      "decoded": "<|en|> India and the European Union signed a defence technology sharing pact.",
+      "exact_match": true
+    },
+    {
+      "probe": "hindi",
+      "input": "<|hi|> भारत और यूरोपीय संघ ने रक्षा प्रौद्योगिकी साझाकरण समझौते पर हस्ताक्षर किए।",
+      "num_tokens": 19,
+      "unk_count": 0,
+      "decoded": "<|hi|> भारत और यूरोपीय संघ ने रक्षा प्रौद्योगिकी साझाकरण समझौते पर हस्ताक्षर किए।",
+      "exact_match": true
+    },
+    {
+      "probe": "hinglish",
+      "input": "<|user|> DRDO ne Agni-V missile ka naya test kiya, kya implications hain? <|assistant|>",
+      "num_tokens": 22,
+      "unk_count": 0,
+      "decoded": "<|user|> DRDO ne Agni-V missile ka naya test kiya, kya implications hain? <|assistant|>",
+      "exact_match": true
+    },
+    {
+      "probe": "rare_symbols_emoji",
+      "input": "Yield: €12.5B → ₹1.12L Cr • 🚀🛰️ 𑀅 (Brahmi unseen script)",
+      "num_tokens": 36,
+      "unk_count": 0,
+      "decoded": "Yield: €12.5B → ₹1.12L Cr • 🚀🛰️ 𑀅 (Brahmi unseen script)",
+      "exact_match": true
+    }
+  ]
+}

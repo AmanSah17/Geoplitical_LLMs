@@ -1,0 +1,281 @@
+{
+  "elapsed_seconds": 78.5,
+  "gpu_target": "NVIDIA GeForce GTX 1650 (4096 MiB, FP16 / Turing CC 7.5)",
+  "tokenizer_benchmarks": {
+    "gpt2_50k": {
+      "vocab_size": 50257,
+      "languages": {
+        "en_gold": {
+          "docs": 200,
+          "words": 101681,
+          "tokens": 138324,
+          "fertility": 1.36,
+          "bytes_per_token": 4.786,
+          "strr": 0.6184,
+          "renyi_eff_2_5": 0.4107,
+          "unk_rate": 0.0,
+          "parity_vs_en": 1.0
+        },
+        "hi_devanagari": {
+          "docs": 200,
+          "words": 81337,
+          "tokens": 172801,
+          "fertility": 2.125,
+          "bytes_per_token": 3.238,
+          "strr": 0.4866,
+          "renyi_eff_2_5": 0.3559,
+          "unk_rate": 0.0,
+          "parity_vs_en": 1.562
+        },
+        "other_indic": {
+          "docs": 60,
+          "words": 26819,
+          "tokens": 203994,
+          "fertility": 7.606,
+          "bytes_per_token": 1.488,
+          "strr": 0.3369,
+          "renyi_eff_2_5": 0.2229,
+          "unk_rate": 0.0,
+          "parity_vs_en": 5.593
+        }
+      }
+    },
+    "cl100k_100k": {
+      "vocab_size": 100277,
+      "languages": {
+        "en_gold": {
+          "docs": 200,
+          "words": 101681,
+          "tokens": 132268,
+          "fertility": 1.301,
+          "bytes_per_token": 5.005,
+          "strr": 0.6434,
+          "renyi_eff_2_5": 0.3927,
+          "unk_rate": 0.0,
+          "parity_vs_en": 1.0
+        },
+        "hi_devanagari": {
+          "docs": 200,
+          "words": 81337,
+          "tokens": 152110,
+          "fertility": 1.87,
+          "bytes_per_token": 3.679,
+          "strr": 0.5074,
+          "renyi_eff_2_5": 0.4046,
+          "unk_rate": 0.0,
+          "parity_vs_en": 1.437
+        },
+        "other_indic": {
+          "docs": 60,
+          "words": 26819,
+          "tokens": 142195,
+          "fertility": 5.302,
+          "bytes_per_token": 2.135,
+          "strr": 0.3644,
+          "renyi_eff_2_5": 0.3204,
+          "unk_rate": 0.0,
+          "parity_vs_en": 4.075
+        }
+      }
+    },
+    "custom_bpe_32k": {
+      "vocab_size": 32768,
+      "languages": {
+        "en_gold": {
+          "docs": 200,
+          "words": 101681,
+          "tokens": 139021,
+          "fertility": 1.367,
+          "bytes_per_token": 4.762,
+          "strr": 0.571,
+          "renyi_eff_2_5": 0.4322,
+          "unk_rate": 0.0,
+          "parity_vs_en": 1.0
+        },
+        "hi_devanagari": {
+          "docs": 200,
+          "words": 81337,
+          "tokens": 131066,
+          "fertility": 1.611,
+          "bytes_per_token": 4.269,
+          "strr": 0.5705,
+          "renyi_eff_2_5": 0.4244,
+          "unk_rate": 0.0,
+          "parity_vs_en": 1.178
+        },
+        "other_indic": {
+          "docs": 60,
+          "words": 26819,
+          "tokens": 86531,
+          "fertility": 3.226,
+          "bytes_per_token": 3.509,
+          "strr": 0.3722,
+          "renyi_eff_2_5": 0.4542,
+          "unk_rate": 0.0,
+          "parity_vs_en": 2.36
+        }
+      }
+    },
+    "custom_unigram_32k": {
+      "vocab_size": 32768,
+      "languages": {
+        "en_gold": {
+          "docs": 200,
+          "words": 101681,
+          "tokens": 131719,
+          "fertility": 1.295,
+          "bytes_per_token": 5.026,
+          "strr": 0.8035,
+          "renyi_eff_2_5": 0.4497,
+          "unk_rate": 0.00028,
+          "parity_vs_en": 1.0
+        },
+        "hi_devanagari": {
+          "docs": 200,
+          "words": 81337,
+          "tokens": 99477,
+          "fertility": 1.223,
+          "bytes_per_token": 5.625,
+          "strr": 0.8063,
+          "renyi_eff_2_5": 0.4469,
+          "unk_rate": 0.0,
+          "parity_vs_en": 0.944
+        },
+        "other_indic": {
+          "docs": 60,
+          "words": 26819,
+          "tokens": 59888,
+          "fertility": 2.233,
+          "bytes_per_token": 5.07,
+          "strr": 0.4831,
+          "renyi_eff_2_5": 0.4474,
+          "unk_rate": 3e-05,
+          "parity_vs_en": 1.724
+        }
+      }
+    }
+  },
+  "vram_embedding_budget_d512": [
+    {
+      "vocab_size": 16384,
+      "d_model": 512,
+      "tied_emb_params_M": 8.39,
+      "untied_emb_params_M": 16.78,
+      "tied_fp16_mb": 16.0,
+      "untied_fp16_mb": 32.0,
+      "saved_mb_by_tying": 16.0
+    },
+    {
+      "vocab_size": 32768,
+      "d_model": 512,
+      "tied_emb_params_M": 16.78,
+      "untied_emb_params_M": 33.55,
+      "tied_fp16_mb": 32.0,
+      "untied_fp16_mb": 64.0,
+      "saved_mb_by_tying": 32.0
+    },
+    {
+      "vocab_size": 50257,
+      "d_model": 512,
+      "tied_emb_params_M": 25.73,
+      "untied_emb_params_M": 51.46,
+      "tied_fp16_mb": 49.08,
+      "untied_fp16_mb": 98.16,
+      "saved_mb_by_tying": 49.08
+    },
+    {
+      "vocab_size": 65536,
+      "d_model": 512,
+      "tied_emb_params_M": 33.55,
+      "untied_emb_params_M": 67.11,
+      "tied_fp16_mb": 64.0,
+      "untied_fp16_mb": 128.0,
+      "saved_mb_by_tying": 64.0
+    },
+    {
+      "vocab_size": 100277,
+      "d_model": 512,
+      "tied_emb_params_M": 51.34,
+      "untied_emb_params_M": 102.68,
+      "tied_fp16_mb": 97.93,
+      "untied_fp16_mb": 195.85,
+      "saved_mb_by_tying": 97.93
+    },
+    {
+      "vocab_size": 128256,
+      "d_model": 512,
+      "tied_emb_params_M": 65.67,
+      "untied_emb_params_M": 131.33,
+      "tied_fp16_mb": 125.25,
+      "untied_fp16_mb": 250.5,
+      "saved_mb_by_tying": 125.25
+    }
+  ],
+  "vram_embedding_budget_d768": [
+    {
+      "vocab_size": 16384,
+      "d_model": 768,
+      "tied_emb_params_M": 12.58,
+      "untied_emb_params_M": 25.17,
+      "tied_fp16_mb": 24.0,
+      "untied_fp16_mb": 48.0,
+      "saved_mb_by_tying": 24.0
+    },
+    {
+      "vocab_size": 32768,
+      "d_model": 768,
+      "tied_emb_params_M": 25.17,
+      "untied_emb_params_M": 50.33,
+      "tied_fp16_mb": 48.0,
+      "untied_fp16_mb": 96.0,
+      "saved_mb_by_tying": 48.0
+    },
+    {
+      "vocab_size": 50257,
+      "d_model": 768,
+      "tied_emb_params_M": 38.6,
+      "untied_emb_params_M": 77.19,
+      "tied_fp16_mb": 73.62,
+      "untied_fp16_mb": 147.24,
+      "saved_mb_by_tying": 73.62
+    },
+    {
+      "vocab_size": 65536,
+      "d_model": 768,
+      "tied_emb_params_M": 50.33,
+      "untied_emb_params_M": 100.66,
+      "tied_fp16_mb": 96.0,
+      "untied_fp16_mb": 192.0,
+      "saved_mb_by_tying": 96.0
+    },
+    {
+      "vocab_size": 100277,
+      "d_model": 768,
+      "tied_emb_params_M": 77.01,
+      "untied_emb_params_M": 154.03,
+      "tied_fp16_mb": 146.89,
+      "untied_fp16_mb": 293.78,
+      "saved_mb_by_tying": 146.89
+    },
+    {
+      "vocab_size": 128256,
+      "d_model": 768,
+      "tied_emb_params_M": 98.5,
+      "untied_emb_params_M": 197.0,
+      "tied_fp16_mb": 187.88,
+      "untied_fp16_mb": 375.75,
+      "saved_mb_by_tying": 187.88
+    }
+  ],
+  "embedding_geometry_reference": {
+    "isotropic_target": {
+      "mean_cosine_anisotropy": -0.0,
+      "uniformity": -3.9845
+    },
+    "simulated_anisotropic_warning": {
+      "mean_cosine_anisotropy": 0.7752,
+      "uniformity": -0.898
+    },
+    "note": "Lower anisotropy (~0.0) and more negative uniformity (< -3.0) indicate healthier embedding geometry."
+  }
+}
